@@ -1,0 +1,29 @@
+name: Sync Figma Designs
+
+on:
+  push:
+    branches: [ "main" ]
+  schedule:
+    - cron: "0 * * * *"   # runs every hour
+
+jobs:
+  sync-figma:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Fetch Figma file
+        run: |
+          curl -L -H "X-Figma-Token: ${{ secrets.FIGMA_TOKEN }}" \
+          "https://api.figma.com/v1/files/${{ secrets.FIGMA_FILE_KEY }}" \
+          -o figma.json
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add figma.json
+          git commit -m "Auto-update Figma file" || echo "No changes to commit"
+          git push
